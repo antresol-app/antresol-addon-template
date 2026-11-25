@@ -3,6 +3,7 @@
 // app's own (the Vite plugin maps the imports); build the UI from `ui`.
 import { useEffect, useState } from 'react'
 import { addonApi, registerAddon, ui, useAddonT } from '@antresol/addon-sdk'
+import styles from './index.module.css'
 
 const ID = 'template'
 const api = addonApi(ID)
@@ -22,15 +23,15 @@ function Page() {
     api.get<{ name: string }>('hello').then((r) => setName(r.name), () => setFailed(true))
   }, [])
   return (
-    <section style={{ display: 'grid', gap: 'var(--s-4)' }}>
+    <section className={styles.page}>
       {failed && <ui.Notice tone="destructive">{t('failed')}</ui.Notice>}
-      {name !== null && <h1 style={{ font: 'var(--t-large-title)', margin: 0 }}>{t('hello', { name })}</h1>}
+      {name !== null && <h1 className={styles.title}>{t('hello', { name })}</h1>}
     </section>
   )
 }
 
 registerAddon(ID, {
   routes: [{ path: 'page', title: strings[lang].title, element: Page }],
-  manageTiles: [{ label: strings[lang].title, icon: 'puzzle', to: 'page' }],
+  manageTiles: [{ label: strings[lang].title, icon: 'puzzle', tint: 'gray', to: 'page' }],
   strings,
 })

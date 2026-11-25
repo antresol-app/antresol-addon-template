@@ -13,7 +13,7 @@ repository; read it first.
 | `main.go`, `addon.go` | the program on `addonkit`: `GET /health` (`addonkit.Ready`), `GET /api/hello` (`/api/addons/<id>/x/hello` in the app), an admin-only `GET /api/admin/hello` (`addonkit.RequireAdmin`) and the hooks (`addonkit.HookMux` at `/hooks/`) |
 | `go.mod` | requires `github.com/antresol-app/antresol/addonkit`, the core's Go library for addons (MIT, standard library only): the environment, a client of the core API v1, hooks, the acting profile |
 | `web/` | the web part: `src/index.tsx` calls `registerAddon`; built by Vite with the SDK's plugin |
-| `tools/manifest` | writes the release's `antresol-addon.json` and checks each archive the way the server will unpack it |
+| `Makefile` | the release; its manifest step is addonkit's `cmd/manifest` (writes the release's `antresol-addon.json`, checks each archive the way the server will unpack it) |
 | `.github/workflows/release.yml` | a tag `v<version>` builds and publishes the release |
 
 ## Make it yours
@@ -49,7 +49,7 @@ make local
 VAULT_ADDONS_DEV=$PWD/dist-local bin/vault    # in the core checkout
 ```
 
-Then in the app: «Управление» → «Расширения» → «Добавить расширение», enter
+Then in the app: «Настройки» → «Сервер» → «Расширения» → «Добавить расширение», enter
 `local:<id>`. A rebuilt local release with the same version is not an update:
 raise the version or remove the addon first.
 
