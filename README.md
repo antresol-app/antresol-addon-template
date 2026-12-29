@@ -14,14 +14,22 @@ repository; read it first.
 | `go.mod` | requires `github.com/antresol-app/antresol/addonkit`, the core's Go library for addons (MIT, standard library only): the environment, a client of the core API v1, hooks, the acting profile |
 | `web/` | the web part: `src/index.tsx` calls `registerAddon`; built by Vite with the SDK's plugin |
 | `Makefile` | the release; its manifest step is addonkit's `cmd/manifest` (writes the release's `antresol-addon.json`, checks each archive the way the server will unpack it) |
+| `design_test.go` | checks that the web part's styles use the app's design tokens, not literal values |
+| `.github/workflows/ci.yml` | every push to `main` and every pull request runs the tests and builds the archives |
 | `.github/workflows/release.yml` | a tag `v<version>` builds and publishes the release |
 
 ## Make it yours
 
-1. Pick an id (`^[a-z][a-z0-9-]{1,39}$`, not `web`, `preview`, `x` or `ui`) and
-   put it in `antresol-addon.json` and in `ID` of `web/src/index.tsx`.
-2. Set the name, description, author, homepage and the permissions you need
-   (`events`, `library.read`).
+1. Pick an id (lower-case letters, digits and `-`; some words are reserved,
+   see `id` in the contract's
+   [manifest table](https://github.com/antresol-app/antresol/blob/main/docs/addons/contract.md#manifest-antresol-addonjson))
+   and put it in `antresol-addon.json` and in `ID` of `web/src/index.tsx`.
+2. Set the name, description, author, homepage and the `permissions` you need
+   (the same table lists them). `access` says who may open the addon: admins
+   when it is not there, every adult profile with `"adults"`. Adults who are
+   no admins are then kept out of `/api/admin/…` only: whatever else is not
+   for everyone, the program checks itself. `minCore` is the oldest server
+   version the addon runs on; both workflows build on that version of the core.
 3. Rename the module in `go.mod`.
 
 ## Build
@@ -57,14 +65,18 @@ raise the version or remove the addon first.
 
 An addon that serves videos of its own registers them as inputs
 (`Client.RegisterInput`, permission `play`) and sends the profile to
-`/play/input/<id>`; see `addons/hello` for a working example (a sample
-video route, `playerNotes` and the `play.progress` hook) and the contract's
-section on inputs.
+`/play/input/<id>`; see
+[the hello addon](https://github.com/antresol-app/antresol-addon-hello) for a
+working example (a sample video route, `playerNotes` and the `play.progress`
+hook) and the contract's section on inputs.
 
 ## Release
 
 Push a tag `v<version>` matching `version` in `antresol-addon.json`; the
-workflow attaches `dist/*` to the release. Installing takes the repository's
+workflow runs the tests, builds the archives and attaches `dist/*` to the
+release. It is two jobs on purpose: `build` runs other projects' code (npm
+packages, the core) with a token that can only read, `publish` has the token
+that can write and runs none of it. Installing takes the repository's
 URL, `https://github.com/<owner>/<repo>`.
 
 ## Licence

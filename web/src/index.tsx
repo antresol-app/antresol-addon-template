@@ -1,6 +1,7 @@
 // The addon's web part: it registers its contributions when the app loads
-// it (admins only in contract 1). React, the router and the SDK are the
-// app's own (the Vite plugin maps the imports); build the UI from `ui`.
+// it: for admins, and for every adult too with "access": "adults" in the
+// manifest. React, the router and the SDK are the app's own (the Vite plugin
+// maps the imports); build the UI from `ui`.
 import { useEffect, useState } from 'react'
 import { addonApi, registerAddon, ui, useAddonT } from '@antresol/addon-sdk'
 import styles from './index.module.css'
